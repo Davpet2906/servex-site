@@ -2,6 +2,30 @@
 // Loaded in <head> BEFORE the Google Analytics snippet so the defaults apply first.
 // EEA, UK and Switzerland: everything off until the visitor chooses.
 // Everywhere else: on by default; the visitor can decline in the banner.
+// One-time cleanup of data that an earlier platform on servexgroup.com left in returning visitors'
+// browsers (rmz.* storage keys; any service worker or Cache Storage). This site uses neither, so
+// removing them is safe, and a stale service worker can otherwise keep serving a broken old site
+// until the visitor clears their browser data. Keeps this site's own keys (servex-consent, servex-cart-v1).
+(function () {
+  'use strict';
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
+      }).catch(function () {});
+    }
+  } catch (e) { /* not available */ }
+  try {
+    if (window.caches) caches.keys().then(function (keys) { keys.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+  } catch (e) { /* not available */ }
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('rmz.') === 0) localStorage.removeItem(k);
+    }
+  } catch (e) { /* storage blocked */ }
+})();
+
 (function () {
   'use strict';
   var KEY = 'servex-consent';

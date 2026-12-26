@@ -26,3 +26,29 @@ test('scripts parse; static SEO, pricing and header files remain identical', () 
   for (const f of ['catalog.json','robots.txt','sitemap.xml','_headers','logo.svg']) assert.deepEqual(read('dist/'+f),read(f));
   for (const f of ['src','scripts','templates','package.json','package-lock.json','.git','wrangler.jsonc','.dev.vars']) assert.ok(!existsSync('dist/'+f), f);
 });
+
+test('preview checkout cannot create a Stripe session even if a secret exists', async () => {
+  // Load the same Worker module as Wrangler, inlining only its JSON import for Node.
+  const source = read('src/worker.js').replace("import catalog from '../catalog.json';", 'const catalog = ' + read('catalog.json') + ';');
+  const { default: worker } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+  const request = () => new Request('https://preview.example/api/checkout', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ agreed: true, items: [{ id: 'seo-foundation', qty: 1 }] }),
+  });
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return Response.json({ url: 'https://checkout.example/mock' });
+  };
+  try {
+    const preview = await worker.fetch(request(), { CHECKOUT_DISABLED: 'on', STRIPE_SECRET_KEY: 'mock-only' });
+    assert.equal(preview.status, 503);
+    assert.equal(calls, 0);
+    const production = await worker.fetch(request(), { STRIPE_SECRET_KEY: 'mock-only', STRIPE_AUTOMATIC_TAX: 'off' });
+    assert.equal(production.status, 200);
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

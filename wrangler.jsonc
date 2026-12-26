@@ -14,5 +14,9 @@
   },
   "observability": { "enabled": true },
   // Turn to "on" after Stripe Tax is set up in the Stripe dashboard
-  "vars": { "STRIPE_AUTOMATIC_TAX": "off" }
+  "vars": { "STRIPE_AUTOMATIC_TAX": "off" },
+  // Isolated branch previews: do not configure production Stripe secrets here.
+  "previews": {
+    "vars": { "STRIPE_AUTOMATIC_TAX": "off", "CHECKOUT_DISABLED": "on" }
+  }
 }

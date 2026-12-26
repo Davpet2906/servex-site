@@ -24,7 +24,7 @@ A static site with a build-time-only minification step, hosted free on Cloudflar
 - `consent.js`: cookie banner (Google Consent Mode); loaded on every page before Google Analytics
 
 ## Deploy
-The Cloudflare Worker `servex-site` is connected to this GitHub repo. Every commit to `main` redeploys the site automatically (deploy command `npx wrangler deploy`, settings in `wrangler.jsonc`). Cloudflare must install the locked dev dependencies (`npm ci`) before invoking Wrangler; its custom build runs `npm run build` and publishes only `dist/`. Locally run `npm ci && npm test && npm run build` without deploying. Source files stay readable. Builds and logs are under Cloudflare → Workers & Pages → servex-site → Deployments.
+The Cloudflare Worker `servex-site` is connected to this GitHub repo. Every commit to `main` redeploys the site automatically (deploy command `npx wrangler deploy`, settings in `wrangler.jsonc`). Cloudflare must install the locked dev dependencies (`npm ci`) before invoking Wrangler; its custom build runs `npm run build` and publishes only `dist/`. Locally run `npm ci && npm test && npm run build` without deploying. Source files stay readable. Non-main branch builds use Cloudflare Worker Previews (`npx wrangler preview`); the separate `previews.vars` block disables checkout even if a secret is present. Do not configure live Stripe secrets in Previews Base. Builds and logs are under Cloudflare → Workers & Pages → servex-site → Deployments.
 
 ## Before launch
 - Review the service bullet points so they match what each company actually offers.

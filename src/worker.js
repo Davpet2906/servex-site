@@ -33,7 +33,8 @@ async function checkout(request, env, url) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return json({ error: 'Forbidden' }, 403);
 
-  if (!env.STRIPE_SECRET_KEY) {
+  // Never allow an isolated branch preview to create a real Stripe Checkout session.
+  if (env.CHECKOUT_DISABLED === 'on' || !env.STRIPE_SECRET_KEY) {
     return json({ error: 'Online checkout is not set up yet. Please email info@servexgroup.com.' }, 503);
   }
 

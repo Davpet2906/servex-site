@@ -3,8 +3,9 @@
   "name": "servex-site",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-17",
+  "build": { "command": "npm run build" },
   "assets": {
-    "directory": "./",
+    "directory": "./dist",
     "binding": "ASSETS",
     // Serve 404.html (with a 404 status) for URLs that don't exist
     "not_found_handling": "404-page",
@@ -13,5 +14,9 @@
   },
   "observability": { "enabled": true },
   // Turn to "on" after Stripe Tax is set up in the Stripe dashboard
-  "vars": { "STRIPE_AUTOMATIC_TAX": "off" }
+  "vars": { "STRIPE_AUTOMATIC_TAX": "off" },
+  // Isolated branch previews: do not configure production Stripe secrets here.
+  "previews": {
+    "vars": { "STRIPE_AUTOMATIC_TAX": "off", "CHECKOUT_DISABLED": "on" }
+  }
 }
